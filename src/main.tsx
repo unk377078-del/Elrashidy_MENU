@@ -31,11 +31,8 @@ function Lightbox({ shots, index, onClose, onMove }: {
   onClose: () => void
   onMove: (delta: number) => void
 }) {
-  const [scale, setScale] = useState(1)
-  const start = useRef<{ x: number; y: number; dist: number; scale: number } | null>(null)
+  const start = useRef<{ x: number; y: number } | null>(null)
   const item = shots[index]
-
-  useEffect(() => setScale(1), [index])
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -63,9 +60,6 @@ function Lightbox({ shots, index, onClose, onMove }: {
 
   if (!item) return null
 
-  const distance = (touches: React.TouchList) =>
-    Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY)
-
   return (
     <div
       className="lb"
@@ -76,21 +70,12 @@ function Lightbox({ shots, index, onClose, onMove }: {
         if (event.target === event.currentTarget) onClose()
       }}
       onTouchStart={(event) => {
-        if (event.touches.length === 2) {
-          start.current = { x: 0, y: 0, dist: distance(event.touches), scale }
-        } else {
-          start.current = { x: event.touches[0].clientX, y: event.touches[0].clientY, dist: 0, scale }
-        }
-      }}
-      onTouchMove={(event) => {
-        if (event.touches.length === 2 && start.current?.dist) {
-          setScale(Math.min(3, Math.max(1, (start.current.scale * distance(event.touches)) / start.current.dist)))
-        }
+        start.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }
       }}
       onTouchEnd={(event) => {
         const init = start.current
         start.current = null
-        if (!init || scale > 1 || !event.changedTouches.length) return
+        if (!init || !event.changedTouches.length) return
         const dx = event.changedTouches[0].clientX - init.x
         const dy = event.changedTouches[0].clientY - init.y
         if (Math.abs(dx) > 55 && Math.abs(dy) < 90) onMove(dx > 0 ? -1 : 1)
@@ -111,13 +96,7 @@ function Lightbox({ shots, index, onClose, onMove }: {
         </>
       )}
       <figure className="lb-figure">
-        <img
-          className="lb-img"
-          src={item.url}
-          alt={item.caption || 'صورة من طيور الرشيدي'}
-          style={{ transform: `scale(${scale})`, cursor: scale > 1 ? 'grab' : 'zoom-in' }}
-          onDoubleClick={() => setScale((value) => (value > 1 ? 1 : 2))}
-        />
+        <img className="lb-img" src={item.url} alt={item.caption || 'صورة من طيور الرشيدي'} />
         {item.caption && <figcaption className="lb-cap">{item.caption}</figcaption>}
         <div className="lb-count">
           {index + 1} / {shots.length}
