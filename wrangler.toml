@@ -1,0 +1,13 @@
+name = "tyor-elrashidy"
+main = "worker/index.ts"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tyor-elrashidy"
+database_id = "11111111-2222-4333-8444-555555555555"
